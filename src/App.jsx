@@ -366,7 +366,7 @@ export default function App() {
     <div
       style={{
         minHeight: "100vh",
-        background: "#F3F3F3",
+        background: "#432F2E",
         color: "#430023",
         fontFamily:
           'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
