@@ -1,16 +1,46 @@
-# React + Vite
+# Budget App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This app is built with React and Vite.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Publish updates to GitHub
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+This repository is set up so that `main` is the live branch and GitHub Pages deploys automatically whenever `main` changes.
 
-## Expanding the ESLint configuration
+Recommended flow for updates:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Create a new branch for your work.
+2. Make your changes and test them locally.
+3. Commit your changes.
+4. Push the branch to GitHub.
+5. Open a pull request into `main`.
+6. Merge the pull request when it looks right.
+
+Example commands:
+
+```bash
+git checkout main
+git pull
+git checkout -b my-change
+git add .
+git commit -m "Describe the change"
+git push -u origin my-change
+```
+
+After the branch is merged into `main`, GitHub Pages will rebuild the site automatically.
+
+## First-time GitHub Pages setup
+
+In the GitHub repository:
+
+1. Open `Settings`.
+2. Open `Pages`.
+3. Under `Build and deployment`, choose `GitHub Actions` as the source.
+
+Once that is enabled, the site will be published from the workflow in this repository.
