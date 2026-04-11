@@ -143,7 +143,7 @@ export default function SettingsTab({
 
       <div style={cardStyle()}>
         <button onClick={resetAllData} style={buttonStyle()}>
-          Reset app to starter data
+          Reset app
         </button>
       </div>
     </div>
