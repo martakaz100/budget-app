@@ -1,17 +1,38 @@
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
-import SectionTitle from "../components/SectionTitle";
-import { cardStyle } from "../styles/ui";
-import { formatCurrency, monthLabel } from "../utils/formatters";
+  AlertTriangle,
+  ArrowRight,
+  Clock3,
+  ShoppingBag,
+  TrendingUp,
+} from "lucide-react";
+import { formatCurrency } from "../utils/formatters";
+
+const CATEGORY_COLORS = ["#432f2e", "#c3dae8", "#feefb6"];
+const RING_CIRCUMFERENCE = 2 * Math.PI * 80;
+
+function SummaryCard({
+  eyebrow,
+  value,
+  detail,
+  accent = "blue",
+  highlight = false,
+  icon,
+}) {
+  const Icon = icon;
+
+  return (
+    <article className={`summary-card accent-${accent} ${highlight ? "is-highlight" : ""}`}>
+      <p className="summary-eyebrow">{eyebrow}</p>
+      <div className="summary-value">{value}</div>
+      <div className="summary-detail">
+        <Icon size={14} strokeWidth={2.2} />
+        <span>{detail}</span>
+      </div>
+    </article>
+  );
+}
 
 export default function DashboardTab({
-  selectedMonth,
   totalMonthlyIncome,
   totalMonthlySpent,
   availableToSave,
@@ -21,122 +42,222 @@ export default function DashboardTab({
   savingsProgress,
   categorySpendSummary,
   spendByCategoryData,
+  monthlyExpenseCount,
+  monthlyTransferCount,
 }) {
+  const totalCategorySpend = spendByCategoryData.reduce((sum, item) => sum + item.value, 0);
+  const leadCategory = spendByCategoryData[0];
+  const leadShare = totalCategorySpend > 0 ? (leadCategory?.value || 0) / totalCategorySpend : 0;
+  const progressOffset = RING_CIRCUMFERENCE * (1 - leadShare);
+  const categoryRows = spendByCategoryData.slice(0, 3);
+
   return (
-    <div>
-      <SectionTitle
-        title="Dashboard"
-        subtitle={`Overview for ${monthLabel(selectedMonth)}`}
-      />
+    <div className="dashboard-stack">
+      <section className="summary-grid">
+        <SummaryCard
+          eyebrow="Income"
+          value={formatCurrency(totalMonthlyIncome)}
+          detail={
+            totalMonthlyIncome > 0
+              ? `${formatCurrency(totalMonthlyIncome)} recorded this month`
+              : "No income recorded yet"
+          }
+          accent="blue"
+          icon={TrendingUp}
+        />
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 16,
-          marginBottom: 24,
-        }}
-      >
-        <div style={cardStyle()}>
-          <div style={{ color: "#6b7280", fontSize: 13 }}>Income</div>
-          <div style={{ fontSize: 28, fontWeight: 700, marginTop: 8 }}>
-            {formatCurrency(totalMonthlyIncome)}
+        <SummaryCard
+          eyebrow="Total spent"
+          value={formatCurrency(totalMonthlySpent)}
+          detail={`${monthlyExpenseCount} ${
+            monthlyExpenseCount === 1 ? "transaction" : "transactions"
+          }`}
+          accent="yellow"
+          icon={ShoppingBag}
+        />
+
+        <SummaryCard
+          eyebrow="Available to save"
+          value={formatCurrency(availableToSave)}
+          detail={availableToSave >= 0 ? "Ready to move into savings" : "Over budget right now"}
+          accent="yellow"
+          highlight
+          icon={AlertTriangle}
+        />
+
+        <SummaryCard
+          eyebrow="Actually transferred"
+          value={formatCurrency(totalMonthlySaved)}
+          detail={
+            monthlyTransferCount > 0
+              ? `${monthlyTransferCount} ${
+                  monthlyTransferCount === 1 ? "transfer" : "transfers"
+                } logged`
+              : "Pending transfers"
+          }
+          accent="blue"
+          icon={Clock3}
+        />
+      </section>
+
+      <section className="insights-grid">
+        <article className="panel-card panel-card-large">
+          <div className="panel-header">
+            <div>
+              <h3>Spend by category</h3>
+              <p>Where your money goes</p>
+            </div>
+
+            <button type="button" className="text-action">
+              <span>Details</span>
+              <ArrowRight size={14} strokeWidth={2.4} />
+            </button>
           </div>
-        </div>
 
-        <div style={cardStyle()}>
-          <div style={{ color: "#6b7280", fontSize: 13 }}>Total spent</div>
-          <div style={{ fontSize: 28, fontWeight: 700, marginTop: 8 }}>
-            {formatCurrency(totalMonthlySpent)}
-          </div>
-        </div>
+          <div className="category-panel-body">
+            <div className="category-ring-wrap">
+              <svg className="category-ring" viewBox="0 0 192 192" aria-hidden="true">
+                <circle
+                  cx="96"
+                  cy="96"
+                  r="80"
+                  fill="transparent"
+                  stroke="#c3dae833"
+                  strokeWidth="16"
+                />
+                <circle
+                  cx="96"
+                  cy="96"
+                  r="80"
+                  fill="transparent"
+                  stroke="#432f2e"
+                  strokeWidth="16"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={progressOffset}
+                  strokeLinecap="round"
+                />
+              </svg>
 
-        <div style={cardStyle()}>
-          <div style={{ color: "#6b7280", fontSize: 13 }}>Available to save</div>
-          <div style={{ fontSize: 28, fontWeight: 700, marginTop: 8 }}>
-            {formatCurrency(availableToSave)}
-          </div>
-        </div>
+              <div className="category-ring-copy">
+                <span>{Math.round(leadShare * 100)}%</span>
+                <small>{leadCategory?.name || "No spend yet"}</small>
+              </div>
+            </div>
 
-        <div style={cardStyle()}>
-          <div style={{ color: "#6b7280", fontSize: 13 }}>Actually transferred</div>
-          <div style={{ fontSize: 28, fontWeight: 700, marginTop: 8 }}>
-            {formatCurrency(totalMonthlySaved)}
-          </div>
-        </div>
-      </div>
+            <div className="category-list">
+              {categoryRows.length > 0 ? (
+                categoryRows.map((item, index) => {
+                  const width = totalCategorySpend > 0 ? (item.value / totalCategorySpend) * 100 : 0;
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.3fr 1fr",
-          gap: 16,
-        }}
-      >
-        <div style={cardStyle()}>
-          <h3 style={{ marginTop: 0 }}>Spend by category</h3>
-          <div style={{ width: "100%", height: 320 }}>
-            <ResponsiveContainer>
-              <BarChart data={spendByCategoryData}>
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-                <Bar dataKey="value" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+                  return (
+                    <div key={item.name} className={`category-row ${index > 0 ? "is-muted" : ""}`}>
+                      <div className="category-row-head">
+                        <span className="category-name">
+                          <span
+                            className="category-dot"
+                            style={{ backgroundColor: CATEGORY_COLORS[index] || CATEGORY_COLORS[0] }}
+                          />
+                          {item.name}
+                        </span>
+                        <strong>{formatCurrency(item.value)}</strong>
+                      </div>
 
-        <div style={cardStyle()}>
-          <h3 style={{ marginTop: 0 }}>Monthly split</h3>
-
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 13, color: "#6b7280" }}>Essential</div>
-            <div style={{ fontSize: 24, fontWeight: 700 }}>
-              {formatCurrency(categorySpendSummary.Essential)}
+                      <div className="category-track">
+                        <div
+                          className="category-fill"
+                          style={{
+                            width: `${width}%`,
+                            backgroundColor: CATEGORY_COLORS[index] || CATEGORY_COLORS[0],
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="empty-copy">
+                  No spending categories yet. Add a transaction to bring this chart to life.
+                </div>
+              )}
             </div>
           </div>
+        </article>
 
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 13, color: "#6b7280" }}>Optional</div>
-            <div style={{ fontSize: 24, fontWeight: 700 }}>
-              {formatCurrency(categorySpendSummary.Optional)}
+        <div className="dashboard-side-stack">
+          <article className="panel-card">
+            <div className="panel-header simple">
+              <div>
+                <h3>Monthly split</h3>
+              </div>
             </div>
-          </div>
 
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 13, color: "#6b7280" }}>Savings balance</div>
-            <div style={{ fontSize: 24, fontWeight: 700 }}>
-              {formatCurrency(currentSavingsBalance)}
-            </div>
-          </div>
+            <div className="split-list">
+              <div className="split-row essential">
+                <div className="split-row-copy">
+                  <div className="split-icon">E</div>
+                  <span>Essential</span>
+                </div>
+                <strong>{formatCurrency(categorySpendSummary.Essential)}</strong>
+              </div>
 
-          <div>
-            <div style={{ fontSize: 13, color: "#6b7280", marginBottom: 8 }}>
-              Savings goal progress
+              <div className="split-row optional">
+                <div className="split-row-copy">
+                  <div className="split-icon">O</div>
+                  <span>Optional</span>
+                </div>
+                <strong>{formatCurrency(categorySpendSummary.Optional)}</strong>
+              </div>
+
+              <div className="split-row balance">
+                <div className="split-row-copy">
+                  <div className="split-icon dark">S</div>
+                  <span>Savings balance</span>
+                </div>
+                <strong>{formatCurrency(currentSavingsBalance)}</strong>
+              </div>
             </div>
-            <div
-              style={{
-                height: 10,
-                background: "#e5e7eb",
-                borderRadius: 999,
-                overflow: "hidden",
-              }}
-            >
+          </article>
+
+          <article className="goal-card">
+            <div className="goal-card-glow" />
+            <div className="goal-card-head">
+              <h3>Savings goal progress</h3>
+              <span className="goal-badge">Yearly target</span>
+            </div>
+
+            <div className="goal-metrics">
+              <div>
+                <span className="goal-percent">{savingsProgress.toFixed(1)}%</span>
+              </div>
+              <span className="goal-caption">
+                {formatCurrency(currentSavingsBalance)} of {formatCurrency(savings.yearlyGoal)}
+              </span>
+            </div>
+
+            <div className="goal-track">
               <div
-                style={{
-                  width: `${Math.min(savingsProgress, 100)}%`,
-                  height: "100%",
-                  background: "#111827",
-                }}
+                className="goal-fill"
+                style={{ width: `${Math.min(Math.max(savingsProgress, 2), 100)}%` }}
               />
             </div>
-            <div style={{ fontSize: 13, color: "#6b7280", marginTop: 8 }}>
-              {savingsProgress.toFixed(1)}% of {formatCurrency(savings.yearlyGoal)}
-            </div>
-          </div>
+
+            <p className="goal-quote">
+              "The best time to start was yesterday. The second best time is now."
+            </p>
+          </article>
         </div>
-      </div>
+      </section>
+
+      <article className="hero-card">
+        <img
+          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp4mK36znZbi6HnQ3fvTEm2JUT7WfhMR4Z_z0r1MKugvKuthDYesNPpDSuYWxSo-n5hiwFI2aWNQmsiTedfyv3blGHayGxhwMvidI22dFTkNB6Ih_D8umx9HuSHTdh3HVilyHZNuu80szjkak6aveynkludmz8v7Lvm4-4B-jc7PbNJUVClwnbC0SvlIVcxlbNWeGNqpReGSOC6kKfPDgyWWYiA7Yvj6wBjhJqm-2URB3pn0w7SLC8PGLZi_c7TeArfltX-syIbWY"
+          alt="Minimal workspace with notebook, pen, and laptop"
+        />
+        <div className="hero-overlay">
+          <h4>Financial peace of mind.</h4>
+          <p>Your serenity starts with a single step towards mindfulness in spending.</p>
+        </div>
+      </article>
     </div>
   );
 }

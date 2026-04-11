@@ -1,18 +1,19 @@
 export const colors = {
-  background: "#F3F3F3",
-  surface: "#FFFFFF",
-  surfaceAlt: "#FAF7FA",
-  border: "#E9DCE5",
-  text: "#430023",
-  textSoft: "#7A5A6B",
-  primary: "#430023",
-  primaryAlt: "#89004A",
-  pink: "#F5A9D0",
-  pinkStrong: "#E58BBE",
-  aqua: "#7CCDDD",
-  success: "#0F766E",
-  warning: "#B45309",
-  danger: "#B91C1C",
+  background: "#f8fafb",
+  surface: "#ffffff",
+  surfaceAlt: "#f1f5f9",
+  border: "rgba(67, 47, 46, 0.12)",
+  text: "#432f2e",
+  textSoft: "rgba(67, 47, 46, 0.65)",
+  primary: "#432f2e",
+  primaryAlt: "#5a403f",
+  blue: "#c3dae8",
+  blueSoft: "rgba(195, 218, 232, 0.28)",
+  yellow: "#feefb6",
+  yellowSoft: "rgba(254, 239, 182, 0.32)",
+  success: "#2f7d68",
+  warning: "#a16207",
+  danger: "#b45309",
 };
 
 export const spacing = {
@@ -28,27 +29,28 @@ export function cardStyle() {
   return {
     background: colors.surface,
     border: `1px solid ${colors.border}`,
-    borderRadius: 24,
-    padding: 20,
-    boxShadow: "0 10px 24px rgba(67, 0, 35, 0.06)",
+    borderRadius: 28,
+    padding: 24,
+    boxShadow: "0 20px 40px rgba(67, 47, 46, 0.05)",
   };
 }
 
 export function sectionCardStyle() {
   return {
     ...cardStyle(),
-    padding: 24,
+    padding: 28,
   };
 }
 
 export function inputStyle() {
   return {
     width: "100%",
-    padding: "12px 14px",
-    borderRadius: 14,
+    padding: "13px 16px",
+    borderRadius: 18,
     border: `1px solid ${colors.border}`,
-    background: "#FFFFFF",
+    background: colors.surface,
     fontSize: 14,
+    fontFamily: "Manrope, sans-serif",
     color: colors.text,
     boxSizing: "border-box",
     outline: "none",
@@ -61,37 +63,41 @@ export function labelStyle() {
     fontSize: 12,
     marginBottom: 6,
     color: colors.textSoft,
-    fontWeight: 600,
+    fontWeight: 700,
+    letterSpacing: "0.08em",
+    textTransform: "uppercase",
   };
 }
 
-export function buttonStyle(primary = false, pink = false) {
-  if (pink) {
+export function buttonStyle(primary = false, accent = false) {
+  if (accent) {
     return {
-      padding: "11px 18px",
+      padding: "12px 18px",
       borderRadius: 999,
       border: "none",
-      background: colors.pink,
-      color: "#FFFFFF",
+      background: colors.yellow,
+      color: colors.text,
       cursor: "pointer",
       fontSize: 14,
-      fontWeight: 700,
-      boxShadow: "0 6px 14px rgba(229, 139, 190, 0.22)",
+      fontWeight: 800,
+      fontFamily: "Manrope, sans-serif",
+      boxShadow: "0 12px 24px rgba(67, 47, 46, 0.08)",
     };
   }
 
   return {
-    padding: "11px 18px",
+    padding: "12px 18px",
     borderRadius: 999,
     border: "none",
-    background: primary ? colors.primary : "#FFFFFF",
-    color: primary ? "#FFFFFF" : colors.text,
+    background: primary ? colors.primary : colors.blueSoft,
+    color: primary ? colors.yellow : colors.text,
     cursor: "pointer",
     fontSize: 14,
-    fontWeight: 700,
+    fontWeight: 800,
+    fontFamily: "Manrope, sans-serif",
     boxShadow: primary
-      ? "0 6px 14px rgba(67, 0, 35, 0.18)"
-      : "0 4px 10px rgba(67, 0, 35, 0.06)",
+      ? "0 14px 28px rgba(67, 47, 46, 0.18)"
+      : "0 10px 20px rgba(67, 47, 46, 0.06)",
   };
 }
 
@@ -104,24 +110,25 @@ export function ghostButtonStyle() {
     color: colors.textSoft,
     cursor: "pointer",
     fontSize: 14,
-    fontWeight: 600,
+    fontWeight: 700,
+    fontFamily: "Manrope, sans-serif",
   };
 }
 
 export function tableHeaderCellStyle() {
   return {
-    padding: "12px 0",
-    fontSize: 12,
+    padding: "14px 0",
+    fontSize: 11,
     color: colors.textSoft,
-    fontWeight: 700,
-    letterSpacing: "0.02em",
+    fontWeight: 800,
+    letterSpacing: "0.08em",
     textTransform: "uppercase",
   };
 }
 
 export function tableCellStyle() {
   return {
-    padding: "14px 0",
+    padding: "16px 0",
     fontSize: 14,
     color: colors.text,
     verticalAlign: "middle",
@@ -131,17 +138,20 @@ export function tableCellStyle() {
 export function metricLabelStyle() {
   return {
     color: colors.textSoft,
-    fontSize: 13,
-    fontWeight: 600,
+    fontSize: 12,
+    fontWeight: 800,
+    letterSpacing: "0.08em",
+    textTransform: "uppercase",
   };
 }
 
 export function metricValueStyle() {
   return {
-    fontSize: 30,
-    fontWeight: 700,
+    fontSize: 32,
+    fontWeight: 800,
     marginTop: 10,
-    letterSpacing: "-0.02em",
+    letterSpacing: "-0.04em",
     color: colors.text,
+    fontFamily: "Plus Jakarta Sans, sans-serif",
   };
 }

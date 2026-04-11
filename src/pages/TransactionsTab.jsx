@@ -77,8 +77,7 @@ export default function TransactionsTab({
   return (
     <div>
       <SectionTitle
-        title="Transactions"
-        subtitle="Add spending manually and review your monthly entries."
+        title="Add a transaction"
       />
 
       <div style={{ ...cardStyle(), marginBottom: 20 }}>

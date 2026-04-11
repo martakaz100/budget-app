@@ -1,9 +1,18 @@
-import Header from "./components/Header";
 import { useEffect, useMemo, useState } from "react";
+import {
+  Bell,
+  ChevronDown,
+  CircleHelp,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  PiggyBank,
+  Plus,
+  ReceiptText,
+  Settings,
+  Wallet,
+} from "lucide-react";
 import { defaultData, monthOptions } from "./data/defaultData";
-import { getMonthFromDate } from "./utils/formatters";
-import { getJointAdjustedAmount } from "./utils/budget";
-import TabNav from "./components/TabNav";
 import DashboardTab from "./pages/DashboardTab";
 import TransactionsTab from "./pages/TransactionsTab";
 import BudgetTab from "./pages/BudgetTab";
@@ -11,8 +20,49 @@ import IncomeTab from "./pages/IncomeTab";
 import SavingsTab from "./pages/SavingsTab";
 import FixedCostsTab from "./pages/FixedCostsTab";
 import SettingsTab from "./pages/SettingsTab";
+import { monthLabel, getMonthFromDate } from "./utils/formatters";
+import { getJointAdjustedAmount } from "./utils/budget";
 
 const STORAGE_KEY = "budget-tracker-2026-app";
+
+const primaryTabs = [
+  { label: "Dashboard", shortLabel: "Dash", icon: LayoutDashboard },
+  { label: "Transactions", shortLabel: "Trans", icon: ReceiptText },
+  { label: "Budget", shortLabel: "Budget", icon: Wallet },
+  { label: "Income", shortLabel: "Income", icon: Landmark },
+  { label: "Savings", shortLabel: "Save", icon: PiggyBank },
+];
+
+const secondaryTabs = [
+  { label: "Fixed Costs", icon: ReceiptText },
+  { label: "Settings", icon: Settings },
+];
+
+const pageDescriptions = {
+  Dashboard: "Overview for the current month",
+  Transactions: "Add spending and review monthly entries",
+  Budget: "Adjust category budgets and monitor spending",
+  Income: "Track money coming in across your accounts",
+  Savings: "Compare available savings with real transfers",
+  "Fixed Costs": "Keep recurring costs visible month to month",
+  Settings: "Manage categories, accounts, and reset options",
+};
+
+function SidebarButton({ item, activeTab, setActiveTab }) {
+  const Icon = item.icon;
+  const isActive = activeTab === item.label;
+
+  return (
+    <button
+      type="button"
+      className={`sidebar-link ${isActive ? "is-active" : ""}`}
+      onClick={() => setActiveTab(item.label)}
+    >
+      <Icon size={20} strokeWidth={2.1} />
+      <span>{item.label}</span>
+    </button>
+  );
+}
 
 export default function App() {
   const savedData = localStorage.getItem(STORAGE_KEY);
@@ -80,12 +130,6 @@ export default function App() {
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   }, [selectedMonth, accounts, categories, budgets, transactions, income, savings, fixedCosts]);
-
-  useEffect(() => {
-    setTransactionForm((prev) => ({ ...prev, date: `${selectedMonth}-01` }));
-    setIncomeForm((prev) => ({ ...prev, date: `${selectedMonth}-01` }));
-    setSavingsForm((prev) => ({ ...prev, date: `${selectedMonth}-01` }));
-  }, [selectedMonth]);
 
   const monthlyTransactions = useMemo(
     () => transactions.filter((t) => t.month === selectedMonth),
@@ -155,12 +199,14 @@ export default function App() {
 
   const spendByCategoryData = useMemo(() => {
     const grouped = {};
-    adjustedMonthlyExpenseTransactions.forEach((t) => {
-      const amount = Math.abs(getJointAdjustedAmount(t));
-      grouped[t.category] = (grouped[t.category] || 0) + amount;
+    adjustedMonthlyExpenseTransactions.forEach((transaction) => {
+      const amount = Math.abs(getJointAdjustedAmount(transaction));
+      grouped[transaction.category] = (grouped[transaction.category] || 0) + amount;
     });
 
-    return Object.entries(grouped).map(([name, value]) => ({ name, value }));
+    return Object.entries(grouped)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
   }, [adjustedMonthlyExpenseTransactions]);
 
   const categorySpendSummary = useMemo(() => {
@@ -207,7 +253,7 @@ export default function App() {
 
   function importTransactions(transactionData) {
     const newTransactions = transactionData.map((data) => ({
-      id: Date.now() + Math.random(), // unique id
+      id: Date.now() + Math.random(),
       date: data.date,
       month: getMonthFromDate(data.date),
       item: data.item,
@@ -362,46 +408,44 @@ export default function App() {
     window.location.reload();
   }
 
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#F3F3F3",
-        color: "#430023",
-        fontFamily:
-          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      }}
-    >
-      <Header
-        selectedMonth={selectedMonth}
-        setSelectedMonth={setSelectedMonth}
-        monthOptions={monthOptions}
-        setActiveTab={setActiveTab}
-      />
+  function handleMonthChange(value) {
+    setSelectedMonth(value);
+    setTransactionForm((prev) => ({ ...prev, date: `${value}-01` }));
+    setIncomeForm((prev) => ({ ...prev, date: `${value}-01` }));
+    setSavingsForm((prev) => ({ ...prev, date: `${value}-01` }));
+  }
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-        <TabNav activeTab={activeTab} setActiveTab={setActiveTab} />
+  function renderActiveTab() {
+    if (activeTab === "Dashboard") {
+      return (
+        <DashboardTab
+          selectedMonth={selectedMonth}
+          totalMonthlyIncome={totalMonthlyIncome}
+          totalMonthlySpent={totalMonthlySpent}
+          availableToSave={availableToSave}
+          totalMonthlySaved={totalMonthlySaved}
+          currentSavingsBalance={currentSavingsBalance}
+          savings={savings}
+          savingsProgress={savingsProgress}
+          categorySpendSummary={categorySpendSummary}
+          spendByCategoryData={spendByCategoryData}
+          monthlyExpenseCount={adjustedMonthlyExpenseTransactions.length}
+          monthlyTransferCount={monthlySavingsEntries.length}
+        />
+      );
+    }
 
-        {activeTab === "Dashboard" && (
-          <DashboardTab
-            selectedMonth={selectedMonth}
-            totalMonthlyIncome={totalMonthlyIncome}
-            totalMonthlySpent={totalMonthlySpent}
-            availableToSave={availableToSave}
-            totalMonthlySaved={totalMonthlySaved}
-            currentSavingsBalance={currentSavingsBalance}
-            savings={savings}
-            savingsProgress={savingsProgress}
-            categorySpendSummary={categorySpendSummary}
-            spendByCategoryData={spendByCategoryData}
-          />
-        )}
+    const sharedProps = {
+      selectedMonth,
+      categories,
+      accounts,
+    };
 
+    return (
+      <div className="workspace-sheet">
         {activeTab === "Transactions" && (
           <TransactionsTab
-            selectedMonth={selectedMonth}
-            categories={categories}
-            accounts={accounts}
+            {...sharedProps}
             transactionForm={transactionForm}
             setTransactionForm={setTransactionForm}
             addTransaction={addTransaction}
@@ -421,8 +465,7 @@ export default function App() {
 
         {activeTab === "Income" && (
           <IncomeTab
-            selectedMonth={selectedMonth}
-            accounts={accounts}
+            {...sharedProps}
             incomeForm={incomeForm}
             setIncomeForm={setIncomeForm}
             addIncome={addIncome}
@@ -477,6 +520,156 @@ export default function App() {
           />
         )}
       </div>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className="app-sidebar">
+        <div className="brand-lockup">
+          <div className="brand-mark">MK</div>
+          <div>
+            <h1 className="brand-title">The Financial Muse</h1>
+            <p className="brand-kicker">Editorial Finance</p>
+          </div>
+        </div>
+
+        <nav className="sidebar-nav">
+          {primaryTabs.map((item) => (
+            <SidebarButton
+              key={item.label}
+              item={item}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+            />
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <button
+            type="button"
+            className="primary-action"
+            onClick={() => setActiveTab("Transactions")}
+          >
+            <Plus size={18} strokeWidth={2.5} />
+            <span>Add Transaction</span>
+          </button>
+
+          <div className="sidebar-utility">
+            {secondaryTabs.map((item) => (
+              <SidebarButton
+                key={item.label}
+                item={item}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              />
+            ))}
+
+            <button type="button" className="sidebar-link sidebar-muted">
+              <CircleHelp size={19} strokeWidth={2.1} />
+              <span>Help</span>
+            </button>
+
+            <button type="button" className="sidebar-link sidebar-muted">
+              <LogOut size={19} strokeWidth={2.1} />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main className="app-main">
+        <div className="main-scroll">
+          <header className="topbar">
+            <div>
+              <h2 className="page-title">{activeTab}</h2>
+              <p className="page-subtitle">
+                {activeTab === "Dashboard"
+                  ? `Overview for ${monthLabel(selectedMonth)}`
+                  : pageDescriptions[activeTab]}
+              </p>
+            </div>
+
+            <div className="topbar-actions">
+              <label className="month-pill">
+                <select
+                  value={selectedMonth}
+                  onChange={(event) => handleMonthChange(event.target.value)}
+                  aria-label="Selected month"
+                >
+                  {monthOptions.map((month) => (
+                    <option key={month} value={month}>
+                      {monthLabel(month)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={18} strokeWidth={2.2} />
+              </label>
+
+              <div className="icon-button-row">
+                <button type="button" className="icon-button" aria-label="Notifications">
+                  <Bell size={18} strokeWidth={2.2} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Settings"
+                  onClick={() => setActiveTab("Settings")}
+                >
+                  <Settings size={18} strokeWidth={2.2} />
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {renderActiveTab()}
+        </div>
+
+        <nav className="mobile-nav">
+          {primaryTabs.slice(0, 2).map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.label;
+
+            return (
+              <button
+                key={item.label}
+                type="button"
+                className={`mobile-nav-link ${isActive ? "is-active" : ""}`}
+                onClick={() => setActiveTab(item.label)}
+              >
+                <Icon size={22} strokeWidth={2.1} />
+                <span>{item.shortLabel}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            className="mobile-plus"
+            aria-label="Add transaction"
+            onClick={() => setActiveTab("Transactions")}
+          >
+            <Plus size={28} strokeWidth={2.4} />
+          </button>
+
+          {primaryTabs.slice(2, 4).map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.label;
+
+            return (
+              <button
+                key={item.label}
+                type="button"
+                className={`mobile-nav-link ${isActive ? "is-active" : ""}`}
+                onClick={() => setActiveTab(item.label)}
+              >
+                <Icon size={22} strokeWidth={2.1} />
+                <span>{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </main>
     </div>
   );
 }
