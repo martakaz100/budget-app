@@ -3,7 +3,7 @@ import { buttonStyle, cardStyle, inputStyle } from "../styles/ui";
 import { formatCurrency, monthLabel } from "../utils/formatters";
 import { getJointAdjustedAmount } from "../utils/budget";
 import * as XLSX from 'xlsx';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 
 export default function TransactionsTab({
   selectedMonth,
@@ -16,6 +16,8 @@ export default function TransactionsTab({
   monthlyTransactions,
   deleteTransaction,
 }) {
+  const importInputRef = useRef(null);
+
   const handleFileUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -42,6 +44,7 @@ export default function TransactionsTab({
 
       importTransactions(transactionsToImport);
       alert(`${transactionsToImport.length} transactions imported successfully!`);
+      event.target.value = "";
     };
     reader.readAsArrayBuffer(file);
   };
@@ -80,7 +83,14 @@ export default function TransactionsTab({
         title="Add a transaction"
       />
 
-      <div style={{ ...cardStyle(), marginBottom: 20 }}>
+      <div
+        style={{
+          ...cardStyle(),
+          marginBottom: 20,
+          background: "rgba(195, 218, 232, 0.34)",
+          border: "1px solid rgba(195, 218, 232, 0.7)",
+        }}
+      >
         <div
           style={{
             display: "grid",
@@ -193,19 +203,22 @@ export default function TransactionsTab({
           <button onClick={addTransaction} style={buttonStyle(true)}>
             Add transaction
           </button>
-        </div>
-      </div>
 
-      <div style={{ ...cardStyle(), marginBottom: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Import Transactions from Excel</h3>
-        <p style={{ margin: "8px 0 16px", color: "#6b7280", fontSize: 14 }}>
-          Upload an Excel file with columns: Date, Item, Amount, Category, Intent, Account, Notes, Recurring
-        </p>
+          <button
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+            style={buttonStyle(false, true)}
+          >
+            Import
+          </button>
+        </div>
+
         <input
+          ref={importInputRef}
           type="file"
           accept=".xlsx,.xls"
           onChange={handleFileUpload}
-          style={{ marginBottom: 12 }}
+          style={{ display: "none" }}
         />
       </div>
 
