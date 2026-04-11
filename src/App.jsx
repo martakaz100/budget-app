@@ -23,90 +23,7 @@ import SettingsTab from "./pages/SettingsTab";
 import { monthLabel, getMonthFromDate } from "./utils/formatters";
 import { getJointAdjustedAmount } from "./utils/budget";
 
-const STORAGE_KEY = "budget-tracker-2026-app-v2";
-const LEGACY_STORAGE_KEYS = ["budget-tracker-2026-app"];
-const STORAGE_VERSION = 2;
-const LEGACY_ACCOUNT_NAMES = ["Postale", "Revolut", "CA", "Joint", "Savings"];
-const LEGACY_TRANSACTION_ITEMS = ["Carrefour", "EDF", "Restaurants", "Groceries"];
-const LEGACY_INCOME_SIGNATURES = [
-  { date: "2026-01-23", source: "Salary", amount: 3375.81 },
-  { date: "2026-02-25", source: "Salary", amount: 3375.81 },
-  { date: "2026-03-25", source: "Salary", amount: 3375.81 },
-];
-const LEGACY_FIXED_COST_ITEMS = ["Mortgage", "Electricity"];
-
-function getEmptyAppState() {
-  return {
-    version: STORAGE_VERSION,
-    selectedMonth: defaultData.selectedMonth || "2026-03",
-    accounts: defaultData.accounts || [],
-    categories: defaultData.categories || [],
-    budgets: defaultData.budgets || [],
-    transactions: defaultData.transactions || [],
-    income: defaultData.income || [],
-    savings: defaultData.savings || { startingBalance: 0, yearlyGoal: 0, entries: [] },
-    fixedCosts: defaultData.fixedCosts || [],
-  };
-}
-
-function containsLegacySeedData(appState) {
-  const hasLegacyAccounts = (appState.accounts || []).some((account) =>
-    LEGACY_ACCOUNT_NAMES.includes(account)
-  );
-
-  const hasLegacyTransactions = (appState.transactions || []).some(
-    (transaction) =>
-      LEGACY_TRANSACTION_ITEMS.includes(transaction.item) ||
-      LEGACY_ACCOUNT_NAMES.includes(transaction.account)
-  );
-
-  const hasLegacyIncome = (appState.income || []).some((entry) =>
-    LEGACY_INCOME_SIGNATURES.some(
-      (legacyEntry) =>
-        entry.date === legacyEntry.date &&
-        entry.source === legacyEntry.source &&
-        Number(entry.amount) === legacyEntry.amount
-    )
-  );
-
-  const hasLegacyFixedCosts = (appState.fixedCosts || []).some(
-    (item) =>
-      LEGACY_FIXED_COST_ITEMS.includes(item.item) || LEGACY_ACCOUNT_NAMES.includes(item.account)
-  );
-
-  return hasLegacyAccounts || hasLegacyTransactions || hasLegacyIncome || hasLegacyFixedCosts;
-}
-
-function sanitizeAppState(appState) {
-  const mergedState = {
-    ...getEmptyAppState(),
-    ...appState,
-  };
-
-  if (containsLegacySeedData(mergedState)) {
-    return getEmptyAppState();
-  }
-
-  return mergedState;
-}
-
-function getInitialData() {
-  LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
-
-  const savedData = localStorage.getItem(STORAGE_KEY);
-  if (!savedData) return getEmptyAppState();
-
-  try {
-    const parsedData = JSON.parse(savedData);
-    if (parsedData?.version === STORAGE_VERSION) {
-      return sanitizeAppState(parsedData);
-    }
-  } catch {
-    return getEmptyAppState();
-  }
-
-  return getEmptyAppState();
-}
+const STORAGE_KEY = "budget-tracker-2026-app";
 
 const primaryTabs = [
   { label: "Dashboard", shortLabel: "Dash", icon: LayoutDashboard },
@@ -148,7 +65,8 @@ function SidebarButton({ item, activeTab, setActiveTab }) {
 }
 
 export default function App() {
-  const initialData = getInitialData();
+  const savedData = localStorage.getItem(STORAGE_KEY);
+  const initialData = savedData ? JSON.parse(savedData) : defaultData;
 
   const [activeTab, setActiveTab] = useState("Dashboard");
   const [selectedMonth, setSelectedMonth] = useState(initialData.selectedMonth || "2026-03");
@@ -200,8 +118,7 @@ export default function App() {
   const [newAccountName, setNewAccountName] = useState("");
 
   useEffect(() => {
-    const appState = sanitizeAppState({
-      version: STORAGE_VERSION,
+    const appState = {
       selectedMonth,
       accounts,
       categories,
@@ -210,7 +127,7 @@ export default function App() {
       income,
       savings,
       fixedCosts,
-    });
+    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   }, [selectedMonth, accounts, categories, budgets, transactions, income, savings, fixedCosts]);
 
@@ -464,6 +381,7 @@ export default function App() {
   }
 
   function deleteAccount(name) {
+    if (["Postale", "Revolut", "CA", "Joint", "Savings"].includes(name)) return;
     setAccounts((prev) => prev.filter((account) => account !== name));
   }
 
@@ -484,55 +402,10 @@ export default function App() {
   }
 
   function resetAllData() {
-    const confirmed = window.confirm("Delete all saved data and reset the app?");
+    const confirmed = window.confirm("Delete all saved data and restore starter data?");
     if (!confirmed) return;
-
-    const emptyState = getEmptyAppState();
-
-    setSelectedMonth(emptyState.selectedMonth);
-    setAccounts(emptyState.accounts);
-    setCategories(emptyState.categories);
-    setBudgets(emptyState.budgets);
-    setTransactions(emptyState.transactions);
-    setIncome(emptyState.income);
-    setSavings(emptyState.savings);
-    setFixedCosts(emptyState.fixedCosts);
-    setTransactionForm({
-      date: `${emptyState.selectedMonth}-01`,
-      item: "",
-      amount: "",
-      category: "",
-      intent: "Optional",
-      account: "",
-      notes: "",
-      recurring: false,
-    });
-    setIncomeForm({
-      date: `${emptyState.selectedMonth}-01`,
-      source: "",
-      amount: "",
-      account: "",
-      notes: "",
-    });
-    setSavingsForm({
-      date: `${emptyState.selectedMonth}-01`,
-      added: "",
-    });
-    setFixedCostForm({
-      item: "",
-      category: "",
-      account: "",
-      amount: "",
-      frequency: "Monthly",
-      recurringDay: 1,
-      notes: "",
-    });
-    setNewCategoryName("");
-    setNewCategoryIntent("Essential");
-    setNewCategoryBudget("");
-    setNewAccountName("");
-    LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyState));
+    localStorage.removeItem(STORAGE_KEY);
+    window.location.reload();
   }
 
   function handleMonthChange(value) {
