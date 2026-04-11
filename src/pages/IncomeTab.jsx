@@ -1,3 +1,4 @@
+import SectionTitle from "../components/SectionTitle";
 import { buttonStyle, cardStyle, inputStyle } from "../styles/ui";
 import { formatCurrency, monthLabel } from "../utils/formatters";
 
@@ -12,6 +13,11 @@ export default function IncomeTab({
 }) {
   return (
     <div>
+      <SectionTitle
+        title="Income"
+        subtitle="Track salary and other income."
+      />
+
       <div style={{ ...cardStyle(), marginBottom: 20 }}>
         <div
           style={{

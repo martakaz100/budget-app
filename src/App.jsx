@@ -529,7 +529,7 @@ export default function App() {
         <div className="brand-lockup">
           <div className="brand-mark">MK</div>
           <div>
-            <h1 className="brand-title">Pocket money</h1>
+            <h1 className="brand-title">The Financial Muse</h1>
             <p className="brand-kicker">Editorial Finance</p>
           </div>
         </div>
