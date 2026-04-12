@@ -141,9 +141,17 @@ export default function SettingsTab({
         </div>
       </div>
 
-      <div style={cardStyle()}>
-        <button onClick={resetAllData} style={buttonStyle()}>
-          Reset app to starter data
+      <div style={{ marginTop: 4, display: "flex", justifyContent: "flex-end" }}>
+        <button
+          onClick={resetAllData}
+          style={{
+            ...buttonStyle(),
+            background: "#dc2626",
+            color: "#ffffff",
+            boxShadow: "0 10px 20px rgba(220, 38, 38, 0.2)",
+          }}
+        >
+          Reset data
         </button>
       </div>
     </div>
