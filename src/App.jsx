@@ -554,7 +554,7 @@ export default function App() {
             onClick={() => setActiveTab("Transactions")}
           >
             <Plus size={18} strokeWidth={2.5} />
-            <span>Add Transaction</span>
+            <span>Add new</span>
           </button>
 
           <div className="sidebar-utility">
@@ -648,7 +648,7 @@ export default function App() {
           <button
             type="button"
             className="mobile-plus"
-            aria-label="Add transaction"
+            aria-label="Add new"
             onClick={() => setActiveTab("Transactions")}
           >
             <Plus size={28} strokeWidth={2.4} />
