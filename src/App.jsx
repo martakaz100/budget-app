@@ -48,6 +48,15 @@ const pageDescriptions = {
   Settings: "Manage categories, accounts, and reset options",
 };
 
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 function SidebarButton({ item, activeTab, setActiveTab }) {
   const Icon = item.icon;
   const isActive = activeTab === item.label;
@@ -67,6 +76,7 @@ function SidebarButton({ item, activeTab, setActiveTab }) {
 export default function App() {
   const savedData = localStorage.getItem(STORAGE_KEY);
   const initialData = savedData ? JSON.parse(savedData) : defaultData;
+  const todayDate = getTodayDate();
 
   const [activeTab, setActiveTab] = useState("Dashboard");
   const [selectedMonth, setSelectedMonth] = useState(initialData.selectedMonth || "2026-03");
@@ -79,7 +89,7 @@ export default function App() {
   const [fixedCosts, setFixedCosts] = useState(initialData.fixedCosts || []);
 
   const [transactionForm, setTransactionForm] = useState({
-    date: `${selectedMonth}-01`,
+    date: todayDate,
     item: "",
     amount: "",
     category: categories[0]?.name || "",
@@ -412,7 +422,7 @@ export default function App() {
 
   function handleMonthChange(value) {
     setSelectedMonth(value);
-    setTransactionForm((prev) => ({ ...prev, date: `${value}-01` }));
+    setTransactionForm((prev) => ({ ...prev, date: todayDate }));
     setIncomeForm((prev) => ({ ...prev, date: `${value}-01` }));
     setSavingsForm((prev) => ({ ...prev, date: `${value}-01` }));
   }
