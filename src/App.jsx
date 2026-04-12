@@ -224,10 +224,11 @@ export default function App() {
   function addTransaction() {
     if (!transactionForm.date || !transactionForm.item || !transactionForm.amount) return;
 
+    const transactionMonth = getMonthFromDate(transactionForm.date);
     const newTransaction = {
       id: Date.now(),
       date: transactionForm.date,
-      month: getMonthFromDate(transactionForm.date),
+      month: transactionMonth,
       item: transactionForm.item,
       amount: -Math.abs(Number(transactionForm.amount)),
       category: transactionForm.category,
@@ -238,6 +239,7 @@ export default function App() {
     };
 
     setTransactions((prev) => [newTransaction, ...prev]);
+    handleMonthChange(transactionMonth);
     setTransactionForm((prev) => ({
       ...prev,
       item: "",
