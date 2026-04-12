@@ -529,7 +529,7 @@ export default function App() {
     <div className="app-shell">
       <aside className="app-sidebar">
         <div className="brand-lockup">
-          <div className="brand-mark">MK</div>
+          <div className="brand-mark">$</div>
           <div>
             <h1 className="brand-title">Money pocket</h1>
             <p className="brand-kicker">Editorial Finance</p>

@@ -35,7 +35,7 @@ export default function Header({
             fontWeight: 700,
           }}
         >
-          MK
+          $
         </div>
 
         <div style={{ textAlign: "left" }}>
